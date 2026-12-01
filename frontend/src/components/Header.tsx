@@ -21,6 +21,7 @@ export function Header() {
                                 <Link to="/admin/products">Адмінка</Link> |{' '}
                             </>
                         )}
+                        <Link to="/profile">Профіль</Link> |{' '}
                         <button type="button" onClick={handleLogout}>
                             Вийти
                         </button>
