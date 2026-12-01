@@ -30,6 +30,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         <form onSubmit={handleSubmit}>
             <h2>Вхід</h2>
             <input
+                aria-label="Нікнейм або email"
                 placeholder="Нікнейм або email"
                 value={login}
                 onChange={(e) => setLogin(e.target.value)}
@@ -37,6 +38,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
             />
             <input
                 type="password"
+                aria-label="Пароль"
                 placeholder="Пароль"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

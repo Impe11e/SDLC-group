@@ -8,6 +8,7 @@
     ],
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.65.1",
         "@types/node": "^22.20.5",
         "eslint": "^10.12.0",
         "eslint-config-prettier": "^10.1.8",
@@ -30,8 +31,10 @@
         "dev:frontend": "npm run dev -w frontend",
         "build": "npm run build --workspaces",
         "test": "npm test -w backend",
+        "test:coverage": "npm run test:coverage -w backend",
         "test:api": "npm run test:api -w backend",
-        "lint": "eslint backend && npm run lint -w frontend"
+        "test:e2e": "playwright test",
+        "lint": "eslint backend e2e playwright.config.ts && npm run lint -w frontend"
     },
     "lint-staged": {
         "*.{ts,js,tsx,jsx}": [

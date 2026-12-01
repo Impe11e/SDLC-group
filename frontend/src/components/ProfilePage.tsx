@@ -73,6 +73,7 @@ export default function ProfilePage() {
                 <form onSubmit={handleSubmit}>
                     <p>Email: {profile.email}</p>
                     <input
+                        aria-label="Нікнейм"
                         placeholder="Нікнейм"
                         value={nickname}
                         onChange={(e) => setNickname(e.target.value)}

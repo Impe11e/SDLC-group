@@ -34,10 +34,10 @@ export default [
 
     ...tseslint.configs.recommended.map((config) => ({
         ...config,
-        files: ['backend/**/*.ts'],
+        files: ['backend/**/*.ts', 'e2e/**/*.ts', 'playwright.config.ts'],
     })),
     {
-        files: ['backend/**/*.ts'],
+        files: ['backend/**/*.ts', 'e2e/**/*.ts', 'playwright.config.ts'],
         languageOptions: {
             globals: {
                 ...globals.node,
