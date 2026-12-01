@@ -14,6 +14,13 @@ export default defineConfig({
         globalSetup: ['tests/api/setup/global-setup.ts'],
         setupFiles: ['tests/api/setup/close-pool.ts'],
         fileParallelism: false,
+        coverage: {
+            provider: 'v8',
+            reporter: ['text', 'html', 'json-summary'],
+            reportsDirectory: 'coverage/api',
+            include: ['src/**/*.ts'],
+            exclude: ['src/server.ts', 'src/db/migrate.ts', 'src/types/**'],
+        },
         env: {
             DATABASE_URL,
             JWT_SECRET: 'test-jwt-secret',
