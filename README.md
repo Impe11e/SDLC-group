@@ -6,15 +6,15 @@
 
 ## Технологічний стек
 
-| Шар                 | Технології                                     |
-| :------------------ | :--------------------------------------------- |
-| **Backend**         | Node.js 22, TypeScript 6, Express 5, pg        |
-| **Frontend**        | React 19, React Router 7, Vite 8, TypeScript 6 |
-| **База даних**      | PostgreSQL 16                                  |
-| **Тестування**      | Vitest (unit-тести сервісів)                   |
-| **Якість коду**     | ESLint 10, Prettier, Husky + lint-staged       |
-| **Контроль версій** | Git, GitHub, Pull Requests                     |
-| **CI**              | GitHub Actions (lint, build, test на кожен PR) |
+| Шар                 | Технології                                                          |
+| :------------------ | :------------------------------------------------------------------ |
+| **Backend**         | Node.js 22, TypeScript 6, Express 5, pg                             |
+| **Frontend**        | React 19, React Router 7, Vite 8, TypeScript 6                      |
+| **База даних**      | PostgreSQL 16                                                       |
+| **Тестування**      | Vitest + coverage-v8, supertest, Playwright                         |
+| **Якість коду**     | ESLint 10, Prettier, Husky + lint-staged                            |
+| **Контроль версій** | Git, GitHub, Pull Requests                                          |
+| **CI**              | GitHub Actions (lint, build, unit + покриття, API, E2E на кожен PR) |
 
 ---
 
@@ -24,7 +24,7 @@
 
 ```text
 SDLC/
-├── .github/workflows/ci.yml     # CI: lint → build → test на кожен PR у main
+├── .github/workflows/ci.yml     # CI: lint → build → unit + покриття; API- та E2E-тести з PostgreSQL
 ├── .husky/                      # Git-хуки (pre-commit, pre-push)
 ├── backend/                     # Серверна частина (Node.js / TypeScript / Express)
 │   ├── db/
@@ -51,7 +51,7 @@ SDLC/
 │   │   ├── types/               # Доменні типи та інтерфейси репозиторіїв
 │   │   ├── app.ts               # Конфігурація Express, обробка помилок
 │   │   └── server.ts            # Точка входу
-│   ├── tests/                   # Unit-тести (Vitest) + in-memory фейки репозиторіїв
+│   ├── tests/                   # Unit-тести (Vitest) + in-memory фейки, tests/api — API-тести (supertest)
 │   └── .env.example             # Приклад змінних оточення
 ├── frontend/                    # Клієнтська частина (React + Vite)
 │   ├── public/images/products/  # Фото товарів
@@ -60,7 +60,9 @@ SDLC/
 │       ├── services/            # Клієнти REST API (api.ts, productService, cartService…)
 │       ├── types/               # Типи frontend
 │       └── utils/               # Форматування, валідація форми замовлення
-├── docs/                        # Проєктна документація
+├── e2e/                         # Системні E2E-тести (Playwright)
+├── docs/                        # Проєктна документація (тест-план, звіт ЛР6)
+├── playwright.config.ts         # Конфігурація E2E: збірка + запуск бекенду на БД shop_test
 ├── docker-compose.yml           # PostgreSQL для локальної інтеграції
 ├── .nvmrc                       # Версія Node.js для всієї команди
 ├── package.json                 # npm workspaces, спільні dev-інструменти, кореневі скрипти
@@ -176,6 +178,61 @@ SDLC/
 | `PUT` / `DELETE` | `/api/cart/:productId`            | Змінити кількість / видалити позицію                               | JWT        |
 | `POST`           | `/api/orders`                     | Оформити замовлення `{ fullName, deliveryAddress, paymentMethod }` | JWT        |
 | `GET`            | `/api/orders`, `/api/orders/:id`  | Історія замовлень / деталі                                         | JWT        |
+
+---
+
+## Тестування
+
+Детальніше: [план тестування](docs/test-plan.md) і [звіт про тестування та валідацію (ЛР6)](docs/lab6-report.md).
+
+### Види тестів
+
+| Рівень                | Де лежать                                                                 | Інструменти                   | Що перевіряють                                                                               |
+| :-------------------- | :------------------------------------------------------------------------ | :---------------------------- | :------------------------------------------------------------------------------------------- |
+| **Unit**              | [`backend/tests/*.test.ts`](backend/tests), фейки в `backend/tests/fakes` | Vitest, `@vitest/coverage-v8` | Логіка сервісів і схем валідації без БД: суми, залишки, хешування, токени, коди помилок      |
+| **Компонентні (API)** | [`backend/tests/api/*.api.ts`](backend/tests/api)                         | Vitest, supertest, PostgreSQL | HTTP-коди, формат і вміст JSON, доступ за JWT і роллю, транзакції на реальній БД `shop_test` |
+| **Системні (E2E)**    | [`e2e/*.spec.ts`](e2e)                                                    | Playwright (Chromium)         | Сценарії гостя, покупця, профілю й адміністратора в браузері; адаптивність на 360 px         |
+
+### Запуск
+
+```bash
+npm test                  # unit-тести (БД не потрібна)
+npm run test:coverage     # unit-тести + звіт покриття (backend/coverage/index.html)
+```
+
+API- та E2E-тести очищують базу, тому працюють лише з окремою БД, у назві якої є `test` (за замовчуванням `postgresql://shop:shop@localhost:5432/shop_test`, інша адреса задається через `TEST_DATABASE_URL`). Створити її один раз:
+
+```bash
+npm run db:up
+docker compose exec db createdb -U shop shop_test
+```
+
+```bash
+npm run test:api                         # API-тести (схема БД створюється автоматично)
+npm run test:api:coverage -w backend     # API-тести + покриття (backend/coverage/api)
+
+npx playwright install chromium          # один раз: завантажити браузер
+npm run test:e2e                         # збирає проєкт і запускає бекенд на http://localhost:3000
+```
+
+Перед `npm run test:e2e` порт 3000 має бути вільним (зупиніть `npm run dev:backend`). Звіт про падіння: `npx playwright show-report`.
+
+У CI (`.github/workflows/ci.yml`) на кожен PR запускаються lint, build, unit-тести з покриттям (звіт — artifact `coverage-report`), API- та E2E-тести з сервісом PostgreSQL.
+
+### Поточні результати
+
+| Рівень    | Тестів  | Файли                                                                                         |
+| :-------- | :------ | :-------------------------------------------------------------------------------------------- |
+| Unit      | 105     | auth 15, password-reset 13, user 9, review 8, cart 17, order 21, product 9, product.schema 13 |
+| API       | 103     | auth 18, user 10, product 17, review 16, cart 17, order 11, security 12, health 2             |
+| E2E       | 12      | guest 5, buyer 1, profile 1, admin 3, responsive 2                                            |
+| **Разом** | **220** |                                                                                               |
+
+Покриття коду бекенду (рядки):
+
+- сервіси (`modules/*/*.service.ts`, 7 файлів) unit-тестами — **100%**;
+- весь `backend/src` API-тестами — **90,5%** (інструкції 88,3%, гілки 75,8%, функції 96,4%);
+- весь `backend/src` лише unit-тестами — 28,8% (роутери й репозиторії покриваються API-тестами).
 
 ---
 
