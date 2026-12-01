@@ -31,6 +31,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
         <form onSubmit={handleSubmit}>
             <h2>Реєстрація</h2>
             <input
+                aria-label="Нікнейм"
                 placeholder="Нікнейм"
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
@@ -38,6 +39,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
             />
             <input
                 type="email"
+                aria-label="Email"
                 placeholder="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -45,6 +47,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
             />
             <input
                 type="password"
+                aria-label="Пароль"
                 placeholder="Пароль"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

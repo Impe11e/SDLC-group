@@ -124,12 +124,14 @@ export default function AdminProductsPage() {
             <form onSubmit={handleSubmit}>
                 <h2>{editingId ? 'Редагування товару' : 'Новий товар'}</h2>
                 <input
+                    aria-label="Назва"
                     placeholder="Назва"
                     value={form.name}
                     onChange={(e) => setField('name', e.target.value)}
                     required
                 />
                 <input
+                    aria-label="Категорія"
                     placeholder="Категорія"
                     value={form.category}
                     onChange={(e) => setField('category', e.target.value)}
@@ -139,6 +141,7 @@ export default function AdminProductsPage() {
                     type="number"
                     min="0"
                     step="0.01"
+                    aria-label="Ціна, грн"
                     placeholder="Ціна, грн"
                     value={form.price}
                     onChange={(e) => setField('price', e.target.value)}
@@ -148,27 +151,32 @@ export default function AdminProductsPage() {
                     type="number"
                     min="0"
                     step="1"
+                    aria-label="Кількість на складі"
                     placeholder="Кількість на складі"
                     value={form.stock}
                     onChange={(e) => setField('stock', e.target.value)}
                     required
                 />
                 <input
+                    aria-label="Виробник"
                     placeholder="Виробник"
                     value={form.manufacturer}
                     onChange={(e) => setField('manufacturer', e.target.value)}
                 />
                 <input
+                    aria-label="Склад"
                     placeholder="Склад"
                     value={form.composition}
                     onChange={(e) => setField('composition', e.target.value)}
                 />
                 <input
+                    aria-label="Шлях до фото"
                     placeholder="Шлях до фото (наприклад, /images/products/protein.jpeg)"
                     value={form.imageUrl}
                     onChange={(e) => setField('imageUrl', e.target.value)}
                 />
                 <input
+                    aria-label="Опис"
                     placeholder="Опис"
                     value={form.description}
                     onChange={(e) => setField('description', e.target.value)}

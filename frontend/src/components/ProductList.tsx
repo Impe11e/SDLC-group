@@ -38,11 +38,16 @@ export const ProductList: React.FC<ProductListProps> = ({
 
             <div className="catalog-filters">
                 <input
+                    aria-label="Пошук за назвою"
                     placeholder="Пошук за назвою"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
-                <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                <select
+                    aria-label="Категорія"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                >
                     <option value="">Усі категорії</option>
                     {categories.map((c) => (
                         <option key={c} value={c}>
